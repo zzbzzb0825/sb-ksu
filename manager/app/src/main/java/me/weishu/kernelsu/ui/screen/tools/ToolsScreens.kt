@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -93,7 +94,7 @@ private fun SbTopBar(title: String) {
 }
 
 @Composable
-private fun SbScreen(title: String, content: @Composable () -> Unit) {
+private fun SbScreen(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().background(SbBlack).padding(horizontal = 16.dp),
     ) {
