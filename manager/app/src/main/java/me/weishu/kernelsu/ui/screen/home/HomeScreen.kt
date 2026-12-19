@@ -46,6 +46,8 @@ fun HomePager(
 
     val actions = HomeActions(
         onInstallClick = { navigator.push(Route.Install) },
+        onTerminalClick = { navigator.push(Route.Terminal) },
+        onToolsClick = { navigator.push(Route.Tools) },
         onOpenUrl = uriHandler::openUri,
         onJailbreakClick = {
             loadingDialog.showLoading()
