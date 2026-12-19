@@ -101,7 +101,7 @@ jobs:
                [ -z "$SECRET_KEY_ALIAS" ] && [ -z "$SECRET_KEY_PASSWORD" ]; then
             store_pass=$(openssl rand -hex 24); key_pass=$(openssl rand -hex 24); alias="sb"
             echo "::add-mask::$store_pass"; echo "::add-mask::$key_pass"
-            keytool -genkeypair -alias "$alias" -keyalg RSA -keysize 4096 \
+            keytool -genkeypair -alias "$alias" -keyalg RSA -keysize 2048 \
               -validity 10950 -storepass "$store_pass" -keypass "$key_pass" \
               -dname "CN=sb" -storetype JKS -keystore sb-signing.jks
             mode="ephemeral"
@@ -142,9 +142,7 @@ jobs:
         run: |
           set -eu
           mkdir -p out/aarch64 out/x86_64
-          for kmi in android12-5.10 android13-5.10 android13-5.15 android14-5.15 \
-                     android14-6.1 android15-6.6 android16-6.12 \
-                     android17-6.18-kg5 android17-6.18-kg6; do
+          for kmi in android15-6.6; do
             echo "===== KMI $kmi ====="
             image="ghcr.io/ylarod/ddk-min:${kmi}-${DDK_RELEASE}"
             docker pull "$image"
