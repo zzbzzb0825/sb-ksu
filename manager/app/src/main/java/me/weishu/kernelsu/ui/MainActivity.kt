@@ -156,6 +156,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             SideEffect { contentReady = true }
             CardKeyGate {
+            SbMusicEffect()
             val viewModel = viewModel<MainActivityViewModel>()
             val moduleViewModel = viewModel<ModuleViewModel>()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
