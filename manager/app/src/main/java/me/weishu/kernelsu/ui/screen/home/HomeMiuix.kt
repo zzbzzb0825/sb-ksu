@@ -5,6 +5,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,17 +33,21 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import me.weishu.kernelsu.KernelVersion
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
@@ -54,6 +60,9 @@ import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.miuix.WarningCard
 import me.weishu.kernelsu.ui.component.rebootlistpopup.RebootListPopupMiuix
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
+import me.weishu.kernelsu.ui.SbBackdrop
+import me.weishu.kernelsu.ui.SbCustomizeCard
+import me.weishu.kernelsu.ui.sbGlass
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import me.weishu.kernelsu.ui.util.module.LatestVersionInfo
@@ -112,10 +121,11 @@ fun HomePagerMiuix(
         contentWindowInsets = miuixPageHorizontalInsets()
     ) { innerPadding ->
         Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
+            SbBackdrop(modifier = Modifier.fillMaxSize())
             LazyColumn(
                 modifier = Modifier
                     .focusRestorer()
-                    .fillMaxHeight()
+                    .fillMaxSize()
                     .scrollEndHaptic()
                     .overScrollTopAppBar(scrollBehavior)
                     .nestedScroll(scrollBehavior.nestedScrollConnection)
@@ -165,10 +175,13 @@ fun HomePagerMiuix(
                         if (state.showRootWarning) {
                             WarningCard(stringResource(id = R.string.grant_root_failed))
                         }
+                        SbHomeHeader()
                         StatusCard(
                             state = state,
                             actions = actions,
                         )
+                        SbQuickActions(actions = actions)
+                        SbCustomizeCard()
                         InfoCard(
                             systemInfo = state.systemInfo,
                             modifier = Modifier.fillMaxWidth(),
@@ -275,14 +288,10 @@ private fun StatusCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().sbGlass(tint = Color(0xFFFF7A93)),
                         colors = CardDefaults.defaultColors(
-                            color = when {
-                                isDynamicColor -> colorScheme.secondaryContainerVariant
-                                isInDarkTheme() -> Color(0xFF1A3825)
-                                else -> Color(0xFFDFFAE4)
-                            },
-                            contentColor = if (isDynamicColor) colorScheme.onSecondaryContainerVariant else colorScheme.onSurfaceContainer,
+                            color = if (isInDarkTheme()) Color(0xFF2B0D10).copy(alpha = 0.45f) else Color(0xFFF9DEDC).copy(alpha = 0.55f),
+                            contentColor = if (isInDarkTheme()) Color(0xFFFFE9EC) else Color(0xFF410002),
                         ),
                         onClick = {
                             if (!state.isLateLoadMode) {
@@ -302,11 +311,7 @@ private fun StatusCard(
                                 Icon(
                                     modifier = Modifier.size(110.dp),
                                     imageVector = Icons.Rounded.CheckCircleOutline,
-                                    tint = if (isDynamicColor) {
-                                        colorScheme.primary.copy(alpha = 0.8f)
-                                    } else {
-                                        Color(0xFF36D167)
-                                    },
+                                    tint = Color(0xFFE53935),
                                     contentDescription = null
                                 )
                             }
@@ -353,16 +358,16 @@ private fun StatusCard(
                                                 contentColor = if (isDynamicColor) {
                                                     colorScheme.onTertiaryContainer
                                                 } else if (isInDarkTheme()) {
-                                                    Color(0xFFB8E8C5)
+                                                    Color(0xFFFFC9CE)
                                                 } else {
-                                                    Color(0xFF164A29)
+                                                    Color(0xFF7A0C14)
                                                 },
                                                 backgroundColor = if (isDynamicColor) {
                                                     colorScheme.tertiaryContainer
                                                 } else if (isInDarkTheme()) {
-                                                    Color(0xFF315D3E)
+                                                    Color(0xFF5A0A12)
                                                 } else {
-                                                    Color(0xFFB8E8C5)
+                                                    Color(0xFFFFC9CE)
                                                 },
                                             )
                                         }
@@ -377,7 +382,11 @@ private fun StatusCard(
             state.kernelVersion.isGKI() -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Card(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).sbGlass(),
+                        colors = CardDefaults.defaultColors(
+                            color = Color.White.copy(alpha = 0.10f),
+                            contentColor = colorScheme.onSurface,
+                        ),
                         onClick = {
                             if (!state.isLateLoadMode) {
                                 actions.onInstallClick()
@@ -413,6 +422,7 @@ private fun StatusCard(
 
             else -> {
                 Card(
+                    modifier = Modifier.sbGlass(),
                     colors = if (isDynamicColor) {
                         CardDefaults.defaultColors(colorScheme.errorContainer, colorScheme.onErrorContainer)
                     } else {
@@ -446,6 +456,55 @@ private fun StatusCard(
     }
 }
 
+
+@Composable
+private fun SbHomeHeader() {
+    Row(
+        modifier = Modifier.fillMaxWidth().sbGlass().padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.ic_launcher_foreground_sb),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(56.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .border(1.dp, Color(0xFF5A0A12), RoundedCornerShape(16.dp)),
+        )
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text(
+                text = "惡名6",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                color = colorScheme.onSurface,
+            )
+            Text(
+                text = "只认你自己的面具",
+                fontSize = 14.sp,
+                color = Color(0xFFFF7A93),
+            )
+        }
+    }
+}
+
+@Composable
+private fun SbQuickActions(actions: HomeActions) {
+    Card(modifier = Modifier.fillMaxWidth().sbGlass(), colors = CardDefaults.defaultColors(color = Color.White.copy(alpha = 0.10f), contentColor = colorScheme.onSurface)) {
+        ArrowPreference(
+            title = "终端",
+            summary = "root shell，输入命令直接执行",
+            onClick = actions.onTerminalClick,
+        )
+        ArrowPreference(
+            title = "内置工具",
+            summary = "SELinux / 内核 / 模块检查与重启",
+            onClick = actions.onToolsClick,
+        )
+    }
+}
+
 @Composable
 private fun SupportLinks(
     onOpenUrl: (String) -> Unit,
@@ -453,7 +512,7 @@ private fun SupportLinks(
 ) {
     val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
 
-    Card(modifier = modifier) {
+    Card(modifier = modifier.sbGlass(), colors = CardDefaults.defaultColors(color = Color.White.copy(alpha = 0.10f), contentColor = colorScheme.onSurface)) {
         ArrowPreference(
             title = stringResource(R.string.home_support_title),
             summary = stringResource(R.string.home_support_content),
@@ -544,7 +603,7 @@ private fun InfoCard(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth().sbGlass(), colors = CardDefaults.defaultColors(color = Color.White.copy(alpha = 0.10f), contentColor = colorScheme.onSurface)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 InfoText(
                     icon = MiuixIcons.Symbol.Tags.toImageVector(weight = SymbolWeights.Medium),
@@ -569,7 +628,7 @@ private fun InfoCard(
                 )
             }
         }
-        Card(modifier = Modifier.fillMaxWidth()) {
+        Card(modifier = Modifier.fillMaxWidth().sbGlass(), colors = CardDefaults.defaultColors(color = Color.White.copy(alpha = 0.10f), contentColor = colorScheme.onSurface)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 InfoText(
                     icon = MiuixIcons.Symbol.Security2.toImageVector(weight = SymbolWeights.Medium),
