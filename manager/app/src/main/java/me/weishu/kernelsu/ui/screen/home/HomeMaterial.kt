@@ -5,7 +5,11 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +22,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -51,18 +56,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.KernelVersion
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.SbBackdrop
+import me.weishu.kernelsu.ui.SbCustomizeCard
+import me.weishu.kernelsu.ui.sbGlass
 import me.weishu.kernelsu.ui.component.WarningLevel
 import me.weishu.kernelsu.ui.component.dialog.rememberConfirmDialog
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
@@ -82,9 +94,12 @@ fun HomePagerMaterial(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
 
     ExpressiveScaffold(
+        containerColor = Color.Transparent,
         topBar = { TopBar(scrollBehavior = scrollBehavior) },
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize()) {
+        SbBackdrop(modifier = Modifier.fillMaxSize())
         Column(
             modifier = Modifier
                 .padding(innerPadding)
@@ -129,10 +144,13 @@ fun HomePagerMaterial(
             if (state.showRootWarning) {
                 WarningCard(stringResource(id = R.string.grant_root_failed))
             }
+            SbHomeHeaderMaterial()
             StatusCard(
                 state = state,
                 actions = actions,
             )
+            SbQuickActionsMaterial(actions = actions)
+            SbCustomizeCard()
             InfoCard(systemInfo = state.systemInfo)
             SupportLinks(onOpenUrl = actions.onOpenUrl)
             Spacer(
@@ -141,6 +159,7 @@ fun HomePagerMaterial(
                         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp
                 )
             )
+        }
         }
     }
 }
@@ -201,11 +220,12 @@ private fun StatusCard(
         val notInstalled = !ksuActive && state.kernelVersion.isGKI()
 
         val containerColor = if (ksuActive) {
-            MaterialTheme.colorScheme.secondaryContainer
+            Color(0xFF2B0D10).copy(alpha = 0.45f)
         } else {
             MaterialTheme.colorScheme.errorContainer
         }
-        val contentColor = MaterialTheme.colorScheme.contentColorFor(containerColor)
+        val contentColor = if (ksuActive) Color(0xFFFFE9EC)
+        else MaterialTheme.colorScheme.contentColorFor(containerColor)
 
         val statusIcon = when {
             ksuActive -> Icons.Rounded.CheckCircle
@@ -253,10 +273,10 @@ private fun StatusCard(
         } else null
 
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().sbGlass(tint = Color(0xFFFF7A93)),
             color = containerColor,
             contentColor = contentColor,
-            shape = MaterialTheme.shapes.large,
+            shape = RoundedCornerShape(28.dp),
             onClick = {
                 if (!state.isLateLoadMode) {
                     actions.onInstallClick()
@@ -325,6 +345,70 @@ private fun StatusCard(
     }
 }
 
+
+@Composable
+private fun SbHomeHeaderMaterial() {
+    Row(
+        modifier = Modifier.fillMaxWidth().sbGlass().padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.ic_launcher_foreground_sb),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .size(56.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .border(1.dp, Color(0xFF5A0A12), RoundedCornerShape(16.dp)),
+        )
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text(
+                text = "惡名6",
+                style = MaterialTheme.typography.headlineSmall,
+            )
+            Text(
+                text = "只认你自己的面具",
+                color = Color(0xFFFF7A93),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SbQuickActionsMaterial(actions: HomeActions) {
+    SegmentedColumn(modifier = Modifier.fillMaxWidth()) {
+        item {
+            SegmentedListItem(
+                colors = sbGlassListItemColors(),
+                onClick = actions.onTerminalClick,
+                headlineContent = { Text("终端") },
+                supportingContent = { Text("root shell，输入命令直接执行") },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+            )
+        }
+        item {
+            SegmentedListItem(
+                colors = sbGlassListItemColors(),
+                onClick = actions.onToolsClick,
+                headlineContent = { Text("内置工具") },
+                supportingContent = { Text("SELinux / 内核 / 模块检查与重启") },
+                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun sbGlassListItemColors() = ListItemDefaults.colors(
+    containerColor = Color.White.copy(alpha = 0.12f),
+    contentColor = MaterialTheme.colorScheme.onSurface,
+    leadingContentColor = MaterialTheme.colorScheme.onSurface,
+    trailingContentColor = MaterialTheme.colorScheme.onSurface,
+    supportingContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+)
+
 @Composable
 private fun WarningCard(
     message: String,
@@ -332,8 +416,8 @@ private fun WarningCard(
     onClick: (() -> Unit)? = null
 ) {
     val containerColor = when (level) {
-        WarningLevel.Error -> MaterialTheme.colorScheme.errorContainer
-        WarningLevel.Notice -> MaterialTheme.colorScheme.tertiaryContainer
+        WarningLevel.Error -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
+        WarningLevel.Notice -> MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f)
     }
     val content = @Composable {
         Row(
@@ -349,9 +433,9 @@ private fun WarningCard(
         }
     }
     if (onClick != null) {
-        TonalCard(containerColor = containerColor, onClick = onClick, content = content)
+        TonalCard(modifier = Modifier.sbGlass(), containerColor = containerColor, shape = RoundedCornerShape(28.dp), onClick = onClick, content = content)
     } else {
-        TonalCard(containerColor = containerColor, content = content)
+        TonalCard(modifier = Modifier.sbGlass(), containerColor = containerColor, shape = RoundedCornerShape(28.dp), content = content)
     }
 }
 
@@ -365,6 +449,7 @@ private fun SupportLinks(
     SegmentedColumn(modifier = modifier.fillMaxWidth()) {
         item {
             SegmentedListItem(
+                colors = sbGlassListItemColors(),
                 onClick = { onOpenUrl("https://patreon.com/weishu") },
                 headlineContent = { Text(stringResource(R.string.home_support_title)) },
                 supportingContent = { Text(stringResource(R.string.home_support_content)) },
@@ -376,6 +461,7 @@ private fun SupportLinks(
         }
         item {
             SegmentedListItem(
+                colors = sbGlassListItemColors(),
                 onClick = { onOpenUrl(learnMoreUrl) },
                 headlineContent = { Text(stringResource(R.string.home_learn_kernelsu)) },
                 supportingContent = { Text(stringResource(R.string.home_click_to_learn_kernelsu)) },
@@ -401,6 +487,7 @@ private fun InfoCard(
         modifier: Modifier = Modifier,
     ) {
         SegmentedListItem(
+                colors = sbGlassListItemColors(),
             modifier = modifier,
             headlineContent = { Text(text = label, style = MaterialTheme.typography.bodyLarge) },
             leadingContent = { Icon(imageVector = icon, contentDescription = label) },
