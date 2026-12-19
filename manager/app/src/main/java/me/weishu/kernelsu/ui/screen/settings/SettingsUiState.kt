@@ -82,4 +82,6 @@ data class SettingsScreenActions(
     val onSetAutoJailbreak: (Boolean) -> Unit,
     val onSetUseSoftReboot: (Boolean) -> Unit,
     val onOpenAbout: () -> Unit,
+    val onOpenTerminal: () -> Unit = {},
+    val onOpenTools: () -> Unit = {},
 )

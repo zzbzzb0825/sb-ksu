@@ -129,6 +129,23 @@ fun SettingPagerMiuix(
                         )
                     }
 
+                    Card(
+                        modifier = Modifier
+                            .padding(top = 12.dp)
+                            .fillMaxWidth(),
+                    ) {
+                        ArrowPreference(
+                            title = "终端",
+                            summary = "以 root 执行命令并查看输出",
+                            onClick = actions.onOpenTerminal
+                        )
+                        ArrowPreference(
+                            title = "内置工具",
+                            summary = "重启、SELinux 状态等一键操作",
+                            onClick = actions.onOpenTools
+                        )
+                    }
+
                     KsuIsValid {
                         Card(
                             modifier = Modifier

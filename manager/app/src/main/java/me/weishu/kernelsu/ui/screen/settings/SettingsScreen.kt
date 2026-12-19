@@ -60,6 +60,8 @@ fun SettingPager(
         onSetAutoJailbreak = viewModel::setAutoJailbreak,
         onSetUseSoftReboot = viewModel::setUseSoftReboot,
         onOpenAbout = { navigator.push(Route.About) },
+        onOpenTerminal = { navigator.push(Route.Terminal) },
+        onOpenTools = { navigator.push(Route.Tools) },
     )
 
     when (LocalUiMode.current) {

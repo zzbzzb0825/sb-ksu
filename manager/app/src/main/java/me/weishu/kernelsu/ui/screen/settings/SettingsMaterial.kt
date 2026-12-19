@@ -150,6 +150,30 @@ fun SettingPagerMaterial(
                 }
             )
 
+            SegmentedColumn(
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 13.dp),
+                content = listOf(
+                    {
+                        SegmentedListItem(
+                            onClick = actions.onOpenTerminal,
+                            headlineContent = { Text("终端") },
+                            supportingContent = { Text("以 root 执行命令并查看输出") },
+                            leadingContent = { Icon(Icons.Filled.DeveloperMode, "终端") },
+                            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
+                        )
+                    },
+                    {
+                        SegmentedListItem(
+                            onClick = actions.onOpenTools,
+                            headlineContent = { Text("内置工具") },
+                            supportingContent = { Text("重启、SELinux 状态等一键操作") },
+                            leadingContent = { Icon(Icons.Filled.FlashOn, "内置工具") },
+                            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
+                        )
+                    }
+                )
+            )
+
             val profileTemplate = stringResource(id = R.string.settings_profile_template)
             KsuIsValid {
                 SegmentedColumn(
