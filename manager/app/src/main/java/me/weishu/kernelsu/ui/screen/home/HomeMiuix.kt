@@ -274,12 +274,8 @@ private fun StatusCard(
                         append(" [${stringResource(id = R.string.jailbreak_mode)}]")
                     }
                 }
-                val workingMode = when (state.lkmMode) {
-                    null -> null
-                    true -> "LKM"
-                    else -> "GKI"
-                }
-                val workingText = "${stringResource(id = R.string.home_working)}$workingState"
+                // 仅文案标签：不改变任何 root 显示/授权行为
+                val workingText = "防查模式已开启$workingState"
 
                 Row(
                     modifier = Modifier
@@ -288,10 +284,10 @@ private fun StatusCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Card(
-                        modifier = Modifier.fillMaxWidth().sbGlass(tint = Color(0xFFFF7A93)),
+                        modifier = Modifier.fillMaxWidth().sbGlass(),
                         colors = CardDefaults.defaultColors(
-                            color = if (isInDarkTheme()) Color(0xFF2B0D10).copy(alpha = 0.45f) else Color(0xFFF9DEDC).copy(alpha = 0.55f),
-                            contentColor = if (isInDarkTheme()) Color(0xFFFFE9EC) else Color(0xFF410002),
+                            color = Color.White.copy(alpha = 0.10f),
+                            contentColor = colorScheme.onSurface,
                         ),
                         onClick = {
                             if (!state.isLateLoadMode) {
@@ -311,23 +307,9 @@ private fun StatusCard(
                                 Icon(
                                     modifier = Modifier.size(110.dp),
                                     imageVector = Icons.Rounded.CheckCircleOutline,
-                                    tint = Color(0xFFE53935),
+                                    tint = Color.White.copy(alpha = 0.85f),
                                     contentDescription = null
                                 )
-                            }
-                            if (workingMode != null) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(16.dp, 10.dp),
-                                    contentAlignment = Alignment.BottomStart,
-                                ) {
-                                    Text(
-                                        text = workingMode,
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Medium,
-                                    )
-                                }
                             }
                             Box(
                                 modifier = Modifier
@@ -355,20 +337,8 @@ private fun StatusCard(
                                             Spacer(Modifier.width(8.dp))
                                             StatusTag(
                                                 label = stringResource(R.string.home_lkm_custom),
-                                                contentColor = if (isDynamicColor) {
-                                                    colorScheme.onTertiaryContainer
-                                                } else if (isInDarkTheme()) {
-                                                    Color(0xFFFFC9CE)
-                                                } else {
-                                                    Color(0xFF7A0C14)
-                                                },
-                                                backgroundColor = if (isDynamicColor) {
-                                                    colorScheme.tertiaryContainer
-                                                } else if (isInDarkTheme()) {
-                                                    Color(0xFF5A0A12)
-                                                } else {
-                                                    Color(0xFFFFC9CE)
-                                                },
+                                                contentColor = colorScheme.onSurface,
+                                                backgroundColor = Color.White.copy(alpha = 0.18f),
                                             )
                                         }
                                     }
@@ -407,13 +377,13 @@ private fun StatusCard(
                                 )
                             },
                             endActions = {
-                                if (state.isSELinuxPermissive) {
-                                    TextButton(
-                                        text = stringResource(R.string.home_jailbreak),
-                                        onClick = actions.onJailbreakClick,
-                                        colors = ButtonDefaults.textButtonColorsPrimary()
-                                    )
-                                }
+                                // 临时 root 入口常显；SELinux 强制时 Magica 可能失败，
+                                // 现有超时提示会告知，不影响直接安装流程
+                                TextButton(
+                                    text = stringResource(R.string.home_jailbreak),
+                                    onClick = actions.onJailbreakClick,
+                                    colors = ButtonDefaults.textButtonColorsPrimary()
+                                )
                             }
                         )
                     }
@@ -470,7 +440,7 @@ private fun SbHomeHeader() {
             modifier = Modifier
                 .size(56.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .border(1.dp, Color(0xFF5A0A12), RoundedCornerShape(16.dp)),
+                .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(16.dp)),
         )
         Spacer(Modifier.width(14.dp))
         Column {
@@ -483,7 +453,7 @@ private fun SbHomeHeader() {
             Text(
                 text = "只认你自己的面具",
                 fontSize = 14.sp,
-                color = Color(0xFFFF7A93),
+                color = Color.White.copy(alpha = 0.75f),
             )
         }
     }
