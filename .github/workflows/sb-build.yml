@@ -142,7 +142,7 @@ jobs:
         run: |
           set -eu
           mkdir -p out/aarch64 out/x86_64
-          for kmi in android15-6.6; do
+          for kmi in android12-5.10 android13-5.10 android13-5.15 android14-5.15 android14-6.1 android15-6.6 android16-6.12 android17-6.18-kg5 android17-6.18-kg6; do
             echo "===== KMI $kmi ====="
             image="ghcr.io/ylarod/ddk-min:${kmi}-${DDK_RELEASE}"
             docker pull "$image"
