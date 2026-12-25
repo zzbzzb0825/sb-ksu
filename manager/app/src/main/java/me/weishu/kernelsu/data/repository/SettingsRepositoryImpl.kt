@@ -63,7 +63,7 @@ class SettingsRepositoryImpl : SettingsRepository {
         set(value) = prefs.edit { putBoolean("miuix_pure_black", value) }
 
     override var keyColor: Int
-        get() = prefs.getInt("key_color", -2937041)
+        get() = prefs.getInt("key_color", -10782055) // 0xFF5B7A99 冷灰蓝，替代原红色
         set(value) = prefs.edit { putInt("key_color", value) }
 
     override var colorStyle: String
