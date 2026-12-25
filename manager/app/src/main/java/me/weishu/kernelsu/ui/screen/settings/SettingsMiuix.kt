@@ -140,6 +140,11 @@ fun SettingPagerMiuix(
                             onClick = actions.onOpenTerminal
                         )
                         ArrowPreference(
+                            title = "执行应用",
+                            summary = "选一个应用，用 root 执行它",
+                            onClick = actions.onOpenExecuteApp
+                        )
+                        ArrowPreference(
                             title = "内置工具",
                             summary = "重启、SELinux 状态等一键操作",
                             onClick = actions.onOpenTools
