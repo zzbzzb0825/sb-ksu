@@ -219,13 +219,8 @@ private fun StatusCard(
         val ksuActive = state.ksuVersion != null
         val notInstalled = !ksuActive && state.kernelVersion.isGKI()
 
-        val containerColor = if (ksuActive) {
-            Color(0xFF2B0D10).copy(alpha = 0.45f)
-        } else {
-            MaterialTheme.colorScheme.errorContainer
-        }
-        val contentColor = if (ksuActive) Color(0xFFFFE9EC)
-        else MaterialTheme.colorScheme.contentColorFor(containerColor)
+        val containerColor = Color.White.copy(alpha = 0.10f)
+        val contentColor = MaterialTheme.colorScheme.onSurface
 
         val statusIcon = when {
             ksuActive -> Icons.Rounded.CheckCircle
@@ -233,7 +228,7 @@ private fun StatusCard(
             else -> Icons.Rounded.Block
         }
         val statusTitle = when {
-            ksuActive -> stringResource(R.string.home_working)
+            ksuActive -> "防查模式已开启" // 仅文案标签
             notInstalled -> stringResource(R.string.home_not_installed)
             else -> stringResource(R.string.home_unsupported)
         }
@@ -242,29 +237,15 @@ private fun StatusCard(
             notInstalled -> stringResource(R.string.home_click_to_install)
             else -> stringResource(R.string.home_unsupported_reason)
         }
-        val workingMode = if (ksuActive) {
-            when (state.lkmMode) {
-                null -> ""
-                true -> "LKM"
-                else -> "GKI"
-            }
-        } else ""
 
-        val statusTrailing: (@Composable () -> Unit)? = if (ksuActive && workingMode.isNotEmpty()) {
-            {
-                StatusTag(
-                    label = workingMode,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    backgroundColor = MaterialTheme.colorScheme.primary
-                )
-            }
-        } else if (notInstalled && state.isSELinuxPermissive) {
+        // 临时 root 入口在未安装时常显；失败由现有超时提示告知
+        val statusTrailing: (@Composable () -> Unit)? = if (notInstalled) {
             {
                 Button(
                     onClick = actions.onJailbreakClick,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
+                        containerColor = Color.White.copy(alpha = 0.18f),
+                        contentColor = MaterialTheme.colorScheme.onSurface
                     )
                 ) {
                     Text(stringResource(R.string.home_jailbreak))
@@ -273,7 +254,7 @@ private fun StatusCard(
         } else null
 
         Surface(
-            modifier = Modifier.fillMaxWidth().sbGlass(tint = Color(0xFFFF7A93)),
+            modifier = Modifier.fillMaxWidth().sbGlass(),
             color = containerColor,
             contentColor = contentColor,
             shape = RoundedCornerShape(28.dp),
@@ -326,16 +307,16 @@ private fun StatusCard(
                             Spacer(Modifier.width(8.dp))
                             StatusTag(
                                 label = stringResource(id = R.string.safe_mode),
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                                backgroundColor = MaterialTheme.colorScheme.errorContainer
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                backgroundColor = Color.White.copy(alpha = 0.18f)
                             )
                         }
                         if (ksuActive && state.isLateLoadMode) {
                             Spacer(Modifier.width(8.dp))
                             StatusTag(
                                 label = stringResource(id = R.string.jailbreak_mode),
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                                backgroundColor = MaterialTheme.colorScheme.errorContainer
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                                backgroundColor = Color.White.copy(alpha = 0.18f)
                             )
                         }
                     }
@@ -359,7 +340,7 @@ private fun SbHomeHeaderMaterial() {
             modifier = Modifier
                 .size(56.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .border(1.dp, Color(0xFF5A0A12), RoundedCornerShape(16.dp)),
+                .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(16.dp)),
         )
         Spacer(Modifier.width(14.dp))
         Column {
@@ -369,7 +350,7 @@ private fun SbHomeHeaderMaterial() {
             )
             Text(
                 text = "只认你自己的面具",
-                color = Color(0xFFFF7A93),
+                color = Color.White.copy(alpha = 0.75f),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
