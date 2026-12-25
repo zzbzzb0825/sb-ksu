@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LayersClear
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -159,6 +160,15 @@ fun SettingPagerMaterial(
                             headlineContent = { Text("终端") },
                             supportingContent = { Text("以 root 执行命令并查看输出") },
                             leadingContent = { Icon(Icons.Filled.DeveloperMode, "终端") },
+                            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
+                        )
+                    },
+                    {
+                        SegmentedListItem(
+                            onClick = actions.onOpenExecuteApp,
+                            headlineContent = { Text("执行应用") },
+                            supportingContent = { Text("选一个应用，用 root 执行它") },
+                            leadingContent = { Icon(Icons.Filled.PlayArrow, "执行应用") },
                             trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
                         )
                     },
