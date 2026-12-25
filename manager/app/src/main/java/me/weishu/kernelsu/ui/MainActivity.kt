@@ -86,6 +86,7 @@ import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.navigation3.rememberNavigator
 import me.weishu.kernelsu.ui.screen.about.AboutScreen
 import me.weishu.kernelsu.ui.screen.tools.TerminalScreen
+import me.weishu.kernelsu.ui.screen.tools.ExecuteAppScreen
 import me.weishu.kernelsu.ui.screen.tools.ToolsScreen
 import me.weishu.kernelsu.ui.screen.appprofile.AppProfileScreen
 import me.weishu.kernelsu.ui.screen.colorpalette.ColorPaletteScreen
@@ -155,7 +156,6 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             SideEffect { contentReady = true }
-            CardKeyGate {
             SbMusicEffect()
             val viewModel = viewModel<MainActivityViewModel>()
             val moduleViewModel = viewModel<ModuleViewModel>()
@@ -256,6 +256,7 @@ class MainActivity : ComponentActivity() {
                             entry<Route.About>(swipeDismiss = swipeDismiss) { AboutScreen() }
                             entry<Route.Terminal>(swipeDismiss = swipeDismiss) { TerminalScreen() }
                             entry<Route.Tools>(swipeDismiss = swipeDismiss) { ToolsScreen() }
+                            entry<Route.ExecuteApp>(swipeDismiss = swipeDismiss) { ExecuteAppScreen() }
                             entry<Route.Sulog>(swipeDismiss = swipeDismiss) { key ->
                                 GlassSearchRoute(active = navigator.current() == key) { SulogScreen() }
                             }
@@ -332,7 +333,6 @@ class MainActivity : ComponentActivity() {
                     }
                     SideEffect { contentReady = true }
                 }
-            }
             }
         }
     }
