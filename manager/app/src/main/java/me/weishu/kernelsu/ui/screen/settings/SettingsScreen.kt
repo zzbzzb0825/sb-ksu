@@ -62,6 +62,7 @@ fun SettingPager(
         onOpenAbout = { navigator.push(Route.About) },
         onOpenTerminal = { navigator.push(Route.Terminal) },
         onOpenTools = { navigator.push(Route.Tools) },
+        onOpenExecuteApp = { navigator.push(Route.ExecuteApp) },
     )
 
     when (LocalUiMode.current) {
