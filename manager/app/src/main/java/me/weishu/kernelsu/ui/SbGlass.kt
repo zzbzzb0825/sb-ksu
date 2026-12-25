@@ -7,7 +7,6 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,8 +32,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -56,7 +53,7 @@ import me.weishu.kernelsu.R
 /**
  * 惡名6 个性化：液态玻璃、自定义背景、背景音乐。
  * 背景图与音乐都由用户在 App 内从自己手机里选一次，复制到 App 私有目录保存，
- * 不打包任何外部图片/音频进仓库。之后每次打开管理器（过卡密门后）自动播放。
+ * 不打包任何外部图片/音频进仓库。之后每次打开管理器自动播放。无卡密页。
  */
 private const val SB_PREFS = "sb_customize"
 private const val KEY_BG_PATH = "bg_path"
@@ -91,9 +88,9 @@ fun Modifier.sbGlass(cornerDp: Int = 28, tint: Color = Color.White): Modifier {
         .background(
             Brush.verticalGradient(
                 listOf(
-                    tint.copy(alpha = 0.22f),
-                    Color.White.copy(alpha = 0.08f),
-                    Color(0xFFFF7A93).copy(alpha = 0.10f),
+                    tint.copy(alpha = 0.18f),
+                    Color.White.copy(alpha = 0.06f),
+                    Color.White.copy(alpha = 0.02f),
                 )
             )
         )
@@ -101,16 +98,16 @@ fun Modifier.sbGlass(cornerDp: Int = 28, tint: Color = Color.White): Modifier {
             width = 1.dp,
             brush = Brush.verticalGradient(
                 listOf(
-                    Color.White.copy(alpha = 0.65f),
-                    Color.White.copy(alpha = 0.15f),
-                    Color(0xFFFF7A93).copy(alpha = 0.35f),
+                    Color.White.copy(alpha = 0.55f),
+                    Color.White.copy(alpha = 0.12f),
+                    Color.White.copy(alpha = 0.30f),
                 )
             ),
             shape = shape,
         )
 }
 
-/** 首页背景层：默认樱花粉黑渐变 + 红眼图低透明度 + 花瓣；用户选图后用用户图。 */
+/** 首页背景层：默认冷灰蓝渐变 + 图标图低透明度；用户选图后用用户图。 */
 @Composable
 fun SbBackdrop(modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -130,7 +127,7 @@ fun SbBackdrop(modifier: Modifier = Modifier) {
             }.getOrNull()
         }
     }
-    Box(modifier = modifier.background(Color(0xFF0B0508))) {
+    Box(modifier = modifier.background(Color(0xFF0D1218))) {
         val bmp = bitmap
         if (bmp != null) {
             Image(
@@ -145,7 +142,7 @@ fun SbBackdrop(modifier: Modifier = Modifier) {
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color(0xFF2B0D16), Color(0xFF12060B), Color(0xFF050305))
+                            listOf(Color(0xFF26313D), Color(0xFF141C25), Color(0xFF0A0F14))
                         )
                     )
             )
@@ -153,24 +150,9 @@ fun SbBackdrop(modifier: Modifier = Modifier) {
                 painter = painterResource(id = R.drawable.ic_launcher_foreground_sb),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                alpha = 0.16f,
+                alpha = 0.45f,
                 modifier = Modifier.fillMaxSize(),
             )
-            Canvas(Modifier.fillMaxSize()) {
-                val petals = listOf(
-                    Offset(0.12f, 0.10f) to 26f, Offset(0.82f, 0.16f) to 34f,
-                    Offset(0.65f, 0.34f) to 20f, Offset(0.22f, 0.46f) to 30f,
-                    Offset(0.90f, 0.58f) to 24f, Offset(0.40f, 0.72f) to 18f,
-                    Offset(0.75f, 0.86f) to 30f, Offset(0.08f, 0.90f) to 22f,
-                )
-                petals.forEach { (pos, r) ->
-                    drawOval(
-                        color = Color(0xFFFFB7C5).copy(alpha = 0.20f),
-                        topLeft = Offset(size.width * pos.x - r, size.height * pos.y - r * 0.6f),
-                        size = Size(r * 2f, r * 1.2f),
-                    )
-                }
-            }
         }
         // 压暗渐变，保证玻璃卡上的文字可读
         Box(
@@ -252,7 +234,7 @@ object SbMusic {
     }
 }
 
-/** 进入主界面后自动播放，切后台暂停、回前台恢复。放在卡密门内的 content 里调用。 */
+/** 进入主界面后自动播放，切后台暂停、回前台恢复。 */
 @Composable
 fun SbMusicEffect() {
     val context = LocalContext.current
@@ -338,7 +320,7 @@ fun SbCustomizeCard(modifier: Modifier = Modifier) {
             else
                 "背景音乐：${SbCustomState.bgmName}" +
                     if (SbCustomState.bgmPlaying) "（播放中）" else "（已暂停）",
-            color = Color(0xFFFFC9D4),
+            color = Color.White.copy(alpha = 0.75f),
             fontSize = 13.sp,
         )
         Spacer(Modifier.height(12.dp))
@@ -367,7 +349,7 @@ fun SbCustomizeCard(modifier: Modifier = Modifier) {
 private fun SbPillButton(text: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .sbGlass(cornerDp = 999, tint = Color(0xFFFF7A93))
+            .sbGlass(cornerDp = 999)
             .clickable { onClick() }
             .padding(horizontal = 16.dp, vertical = 9.dp),
     ) {
