@@ -84,4 +84,5 @@ data class SettingsScreenActions(
     val onOpenAbout: () -> Unit,
     val onOpenTerminal: () -> Unit = {},
     val onOpenTools: () -> Unit = {},
+    val onOpenExecuteApp: () -> Unit = {},
 )
