@@ -5,7 +5,7 @@ name: sb build (exclusive manager)
 # Single job on purpose: the signing key is generated/used only inside this
 # runner, so the LKM, ksud payload and manager APK all share one signature
 # without ever uploading or passing the private key between jobs.
-# Kernel identity: package com.czpydw.izlcijai AND this key's certificate
+# Kernel identity: package com.xyztge.ecpqkuyg AND this key's certificate
 # hash/size; no other manager is crowned (see kernel patches in this fork).
 
 on:
@@ -21,8 +21,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SB_PACKAGE: com.czpydw.izlcijai
-  KSU_PACKAGE_NAME: com.czpydw.izlcijai
+  SB_PACKAGE: com.xyztge.ecpqkuyg
+  KSU_PACKAGE_NAME: com.xyztge.ecpqkuyg
   DDK_RELEASE: "20261202"
 
 jobs:
