@@ -53,6 +53,10 @@ sealed interface Route : NavKey, Parcelable {
 
     @Parcelize
     @Serializable
+    data object ExecuteApp : Route
+
+    @Parcelize
+    @Serializable
     data object Sulog : Route
 
     @Parcelize
