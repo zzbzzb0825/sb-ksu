@@ -156,7 +156,6 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             SideEffect { contentReady = true }
-            SbMusicEffect()
             val viewModel = viewModel<MainActivityViewModel>()
             val moduleViewModel = viewModel<ModuleViewModel>()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -188,150 +187,155 @@ class MainActivity : ComponentActivity() {
                 Density(systemDensity.density * uiState.pageScale, systemDensity.fontScale)
             }
 
-            CompositionLocalProvider(
-                LocalUriHandler provides object : UriHandler {
-                    override fun openUri(uri: String) {
-                        try {
-                            uriHandler.openUri(uri)
-                        } catch (_: IllegalArgumentException) {
-                            Toast.makeText(context, R.string.external_link_open_failed, Toast.LENGTH_SHORT).show()
+            // 联网卡密：每次打开先验证，通过后才进主页并播放背景音乐。
+            // contentReady 上面已立即置位，启动屏不会卡在卡密页后面。
+            CardKeyGate {
+                SbMusicEffect()
+                CompositionLocalProvider(
+                    LocalUriHandler provides object : UriHandler {
+                        override fun openUri(uri: String) {
+                            try {
+                                uriHandler.openUri(uri)
+                            } catch (_: IllegalArgumentException) {
+                                Toast.makeText(context, R.string.external_link_open_failed, Toast.LENGTH_SHORT).show()
+                            }
                         }
-                    }
-                },
-                LocalNavigator provides navigator,
-                LocalDensity provides density,
-                LocalColorMode provides appSettings.colorMode.value,
-                LocalEnableBlur provides uiState.enableBlur,
-                LocalEnableFloatingBottomBar provides uiState.enableFloatingBottomBar,
-                LocalEnableNavigationBadge provides uiState.enableNavigationBadge,
-                LocalModuleDescriptionMaxLines provides uiState.moduleDescriptionMaxLines,
-                LocalUiMode provides uiMode,
-            ) {
-                KernelSUTheme(appSettings = appSettings, uiMode = uiMode) {
-                    val swipeDismiss = if (uiState.enableSwipeDismiss) {
-                        if (LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) {
-                            NavSwipeDirection.RightToLeft
+                    },
+                    LocalNavigator provides navigator,
+                    LocalDensity provides density,
+                    LocalColorMode provides appSettings.colorMode.value,
+                    LocalEnableBlur provides uiState.enableBlur,
+                    LocalEnableFloatingBottomBar provides uiState.enableFloatingBottomBar,
+                    LocalEnableNavigationBadge provides uiState.enableNavigationBadge,
+                    LocalModuleDescriptionMaxLines provides uiState.moduleDescriptionMaxLines,
+                    LocalUiMode provides uiMode,
+                ) {
+                    KernelSUTheme(appSettings = appSettings, uiMode = uiMode) {
+                        val swipeDismiss = if (uiState.enableSwipeDismiss) {
+                            if (LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) {
+                                NavSwipeDirection.RightToLeft
+                            } else {
+                                NavSwipeDirection.LeftToRight
+                            }
                         } else {
-                            NavSwipeDirection.LeftToRight
+                            NavSwipeDirection.None
                         }
-                    } else {
-                        NavSwipeDirection.None
-                    }
-                    val flashRoute = navigator.current() as? Route.Flash
-                    var flashBackEnabled by remember(flashRoute) { mutableStateOf(false) }
-                    val scriptRunRoute = navigator.current() as? Route.ScriptRun
-                    var scriptRunBackEnabled by remember(scriptRunRoute) { mutableStateOf(true) }
-                    // Read here, not inside the NavDisplay builder: NavDisplay only rebuilds its entries
-                    // (and their swipeDismiss) when the builder lambda changes, so it must capture the value.
-                    val scriptRunSwipeDismiss = if (scriptRunBackEnabled) swipeDismiss else NavSwipeDirection.None
-                    val mainScreenEntry: @Composable (Route) -> Unit = { route ->
-                        GlassSearchRoute(active = navigator.current() == route) {
-                            MainScreen(
-                                initialPage = selectedMainPage,
-                                moduleViewModel = moduleViewModel,
-                                pagerInterceptionMode = uiState.pagerInterceptionMode,
-                                onPageChanged = viewModel::setSelectedMainPage,
-                            )
+                        val flashRoute = navigator.current() as? Route.Flash
+                        var flashBackEnabled by remember(flashRoute) { mutableStateOf(false) }
+                        val scriptRunRoute = navigator.current() as? Route.ScriptRun
+                        var scriptRunBackEnabled by remember(scriptRunRoute) { mutableStateOf(true) }
+                        // Read here, not inside the NavDisplay builder: NavDisplay only rebuilds its entries
+                        // (and their swipeDismiss) when the builder lambda changes, so it must capture the value.
+                        val scriptRunSwipeDismiss = if (scriptRunBackEnabled) swipeDismiss else NavSwipeDirection.None
+                        val mainScreenEntry: @Composable (Route) -> Unit = { route ->
+                            GlassSearchRoute(active = navigator.current() == route) {
+                                MainScreen(
+                                    initialPage = selectedMainPage,
+                                    moduleViewModel = moduleViewModel,
+                                    pagerInterceptionMode = uiState.pagerInterceptionMode,
+                                    onPageChanged = viewModel::setSelectedMainPage,
+                                )
+                            }
                         }
-                    }
 
-                    val navDisplay = @Composable {
-                        NavDisplay(
-                            backStack = navigator.backStack,
-                            effects = NavDisplayEffects(cornerClipRadius = rememberNavSystemCornerRadius()),
-                            onBack = {
-                                when (val top = navigator.current()) {
-                                    is Route.TemplateEditor -> {
-                                        if (!top.readOnly) {
-                                            navigator.setResult("template_edit", true)
-                                        } else {
-                                            navigator.pop()
+                        val navDisplay = @Composable {
+                            NavDisplay(
+                                backStack = navigator.backStack,
+                                effects = NavDisplayEffects(cornerClipRadius = rememberNavSystemCornerRadius()),
+                                onBack = {
+                                    when (val top = navigator.current()) {
+                                        is Route.TemplateEditor -> {
+                                            if (!top.readOnly) {
+                                                navigator.setResult("template_edit", true)
+                                            } else {
+                                                navigator.pop()
+                                            }
                                         }
+
+                                        else -> navigator.pop()
                                     }
-
-                                    else -> navigator.pop()
+                                }) {
+                                entry<Route.Main>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
+                                entry<Route.About>(swipeDismiss = swipeDismiss) { AboutScreen() }
+                                entry<Route.Terminal>(swipeDismiss = swipeDismiss) { TerminalScreen() }
+                                entry<Route.Tools>(swipeDismiss = swipeDismiss) { ToolsScreen() }
+                                entry<Route.ExecuteApp>(swipeDismiss = swipeDismiss) { ExecuteAppScreen() }
+                                entry<Route.Sulog>(swipeDismiss = swipeDismiss) { key ->
+                                    GlassSearchRoute(active = navigator.current() == key) { SulogScreen() }
                                 }
-                            }) {
-                            entry<Route.Main>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
-                            entry<Route.About>(swipeDismiss = swipeDismiss) { AboutScreen() }
-                            entry<Route.Terminal>(swipeDismiss = swipeDismiss) { TerminalScreen() }
-                            entry<Route.Tools>(swipeDismiss = swipeDismiss) { ToolsScreen() }
-                            entry<Route.ExecuteApp>(swipeDismiss = swipeDismiss) { ExecuteAppScreen() }
-                            entry<Route.Sulog>(swipeDismiss = swipeDismiss) { key ->
-                                GlassSearchRoute(active = navigator.current() == key) { SulogScreen() }
+                                entry<Route.ColorPalette>(swipeDismiss = swipeDismiss) { ColorPaletteScreen() }
+                                entry<Route.AppProfileTemplate>(swipeDismiss = swipeDismiss) { AppProfileTemplateScreen() }
+                                entry<Route.TemplateEditor>(swipeDismiss = swipeDismiss) { key -> TemplateEditorScreen(key.template, key.readOnly) }
+                                entry<Route.AppProfile>(swipeDismiss = swipeDismiss) { key -> AppProfileScreen(key.uid) }
+                                entry<Route.ModuleRepo>(swipeDismiss = swipeDismiss) { key ->
+                                    GlassSearchRoute(active = navigator.current() == key) { ModuleRepoScreen(moduleViewModel) }
+                                }
+                                entry<Route.ModuleRepoDetail>(swipeDismiss = swipeDismiss) { key ->
+                                    ModuleRepoDetailScreen(
+                                        key.module,
+                                        moduleViewModel
+                                    )
+                                }
+                                entry<Route.Install>(swipeDismiss = swipeDismiss) { InstallScreen() }
+                                entry<Route.Flash>(swipeDismiss = if (flashBackEnabled) swipeDismiss else NavSwipeDirection.None) { key ->
+                                    FlashScreen(
+                                        key.flashIt,
+                                        onBackEnabledChange = { enabled ->
+                                            if (navigator.current() == key) flashBackEnabled = enabled
+                                        },
+                                        onModuleFlashFinished = {
+                                            moduleViewModel.markNeedRefresh()
+                                            moduleViewModel.fetchModuleList()
+                                        },
+                                    )
+                                }
+                                entry<Route.ExecuteModuleAction>(swipeDismiss = swipeDismiss) { key ->
+                                    ExecuteModuleActionScreen(
+                                        key.moduleId,
+                                        key.fromShortcut
+                                    )
+                                }
+                                entry<Route.ScriptRun>(swipeDismiss = scriptRunSwipeDismiss) { key ->
+                                    ScriptRunScreen(
+                                        key.arg,
+                                        onBackEnabledChange = { enabled ->
+                                            if (navigator.current() == key) scriptRunBackEnabled = enabled
+                                        },
+                                    )
+                                }
+                                entry<Route.Home>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
+                                entry<Route.SuperUser>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
+                                entry<Route.Module>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
+                                entry<Route.Settings>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
                             }
-                            entry<Route.ColorPalette>(swipeDismiss = swipeDismiss) { ColorPaletteScreen() }
-                            entry<Route.AppProfileTemplate>(swipeDismiss = swipeDismiss) { AppProfileTemplateScreen() }
-                            entry<Route.TemplateEditor>(swipeDismiss = swipeDismiss) { key -> TemplateEditorScreen(key.template, key.readOnly) }
-                            entry<Route.AppProfile>(swipeDismiss = swipeDismiss) { key -> AppProfileScreen(key.uid) }
-                            entry<Route.ModuleRepo>(swipeDismiss = swipeDismiss) { key ->
-                                GlassSearchRoute(active = navigator.current() == key) { ModuleRepoScreen(moduleViewModel) }
-                            }
-                            entry<Route.ModuleRepoDetail>(swipeDismiss = swipeDismiss) { key ->
-                                ModuleRepoDetailScreen(
-                                    key.module,
-                                    moduleViewModel
-                                )
-                            }
-                            entry<Route.Install>(swipeDismiss = swipeDismiss) { InstallScreen() }
-                            entry<Route.Flash>(swipeDismiss = if (flashBackEnabled) swipeDismiss else NavSwipeDirection.None) { key ->
-                                FlashScreen(
-                                    key.flashIt,
-                                    onBackEnabledChange = { enabled ->
-                                        if (navigator.current() == key) flashBackEnabled = enabled
-                                    },
-                                    onModuleFlashFinished = {
-                                        moduleViewModel.markNeedRefresh()
-                                        moduleViewModel.fetchModuleList()
-                                    },
-                                )
-                            }
-                            entry<Route.ExecuteModuleAction>(swipeDismiss = swipeDismiss) { key ->
-                                ExecuteModuleActionScreen(
-                                    key.moduleId,
-                                    key.fromShortcut
-                                )
-                            }
-                            entry<Route.ScriptRun>(swipeDismiss = scriptRunSwipeDismiss) { key ->
-                                ScriptRunScreen(
-                                    key.arg,
-                                    onBackEnabledChange = { enabled ->
-                                        if (navigator.current() == key) scriptRunBackEnabled = enabled
-                                    },
-                                )
-                            }
-                            entry<Route.Home>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
-                            entry<Route.SuperUser>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
-                            entry<Route.Module>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
-                            entry<Route.Settings>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
-                        }
-                    }
-
-                    when (uiMode) {
-                        UiMode.Material -> androidx.compose.material3.Scaffold(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
-                        ) {
-                            IntentDispatcher(intentChannel = intentChannel)
-                            navDisplay()
                         }
 
-                        UiMode.Miuix -> {
-                            val pageBackdrop = rememberBlurBackdrop(uiState.enableBlur)
-                            Scaffold {
-                                CompositionLocalProvider(LocalPageBackdrop provides pageBackdrop) {
-                                    GlassModalFocusHost(activeDestination = navigator.current()) {
-                                        IntentDispatcher(intentChannel = intentChannel)
-                                        GlassMenuHost {
-                                            Box(Modifier.then(if (pageBackdrop != null) Modifier.layerBackdrop(pageBackdrop) else Modifier)) {
-                                                navDisplay()
+                        when (uiMode) {
+                            UiMode.Material -> androidx.compose.material3.Scaffold(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer
+                            ) {
+                                IntentDispatcher(intentChannel = intentChannel)
+                                navDisplay()
+                            }
+
+                            UiMode.Miuix -> {
+                                val pageBackdrop = rememberBlurBackdrop(uiState.enableBlur)
+                                Scaffold {
+                                    CompositionLocalProvider(LocalPageBackdrop provides pageBackdrop) {
+                                        GlassModalFocusHost(activeDestination = navigator.current()) {
+                                            IntentDispatcher(intentChannel = intentChannel)
+                                            GlassMenuHost {
+                                                Box(Modifier.then(if (pageBackdrop != null) Modifier.layerBackdrop(pageBackdrop) else Modifier)) {
+                                                    navDisplay()
+                                                }
                                             }
                                         }
                                     }
                                 }
                             }
                         }
+                        SideEffect { contentReady = true }
                     }
-                    SideEffect { contentReady = true }
                 }
             }
         }
