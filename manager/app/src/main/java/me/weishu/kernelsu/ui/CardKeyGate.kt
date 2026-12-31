@@ -245,7 +245,7 @@ fun CardKeyGate(content: @Composable () -> Unit) {
                                     verifyOnline(card, deviceId, deviceName)
                                 }
                             } catch (e: Exception) {
-                                VerifyResult(false, "连不上验证服务器，请检查网络")
+                                VerifyResult(false, "连不上验证服务器（" + e.javaClass.simpleName + "）")
                             }
                             loading = false
                             statusOk = result.ok
