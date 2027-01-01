@@ -320,6 +320,27 @@ jobs:
           cp -f ../target/aarch64-linux-android/release/ksud "app/src/main/jniLibs/arm64-v8a/$KSUD_LIB"
           cp -f ../target/x86_64-linux-android/release/ksud "app/src/main/jniLibs/x86_64/$KSUD_LIB"
 
+      - name: Generate card-key config from secret
+        env:
+          EM6_API_SECRET: ${{ secrets.EM6_API_SECRET }}
+        run: |
+          set -eu
+          if [ -z "$EM6_API_SECRET" ]; then
+            echo "EM6_API_SECRET GitHub Secret is not set; refusing to build." >&2
+            exit 1
+          fi
+          echo "::add-mask::$EM6_API_SECRET"
+          cfg=manager/app/src/main/java/me/weishu/kernelsu/ui/CardKeyConfig.kt
+          {
+            echo "package me.weishu.kernelsu.ui"
+            echo ""
+            echo "object CardKeyConfig {"
+            echo "    const val API_SECRET = \"$EM6_API_SECRET\""
+            echo "    const val VERIFY_URL = \"https://super-dawn-0406.1767391955.workers.dev/api/verify\""
+            echo "}"
+          } > "$cfg"
+          grep -q "workers.dev" "$cfg"
+
       - name: Build manager APK with Gradle
         working-directory: ./manager
         run: |
