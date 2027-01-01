@@ -4,5 +4,5 @@ package me.weishu.kernelsu.ui
 // before building; the real secret is never committed to the repository.
 object CardKeyConfig {
     const val API_SECRET = ""
-    const val VERIFY_URL = "https://super-dawn-0406.1767391955.workers.dev/api/verify"
+    const val VERIFY_URL = "https://python-app-singapore-ajun.onrender.com/api/verify"
 }
