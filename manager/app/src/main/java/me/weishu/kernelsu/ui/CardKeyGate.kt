@@ -78,8 +78,8 @@ private fun verifyOnline(card: String, deviceId: String, deviceName: String): Ve
     val conn = URL(CardKeyConfig.VERIFY_URL).openConnection() as HttpURLConnection
     try {
         conn.requestMethod = "POST"
-        conn.connectTimeout = 10000
-        conn.readTimeout = 10000
+        conn.connectTimeout = 60000
+        conn.readTimeout = 60000
         conn.doOutput = true
         conn.setRequestProperty("Content-Type", "application/json; charset=utf-8")
         conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
