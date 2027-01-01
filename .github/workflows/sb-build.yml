@@ -336,10 +336,10 @@ jobs:
             echo ""
             echo "object CardKeyConfig {"
             echo "    const val API_SECRET = \"$EM6_API_SECRET\""
-            echo "    const val VERIFY_URL = \"https://super-dawn-0406.1767391955.workers.dev/api/verify\""
+            echo "    const val VERIFY_URL = \"https://python-app-singapore-ajun.onrender.com/api/verify\""
             echo "}"
           } > "$cfg"
-          grep -q "workers.dev" "$cfg"
+          grep -q "onrender.com" "$cfg"
 
       - name: Build manager APK with Gradle
         working-directory: ./manager
